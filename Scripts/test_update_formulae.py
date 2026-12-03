@@ -1,0 +1,87 @@
+"""Offline checks for incomplete releases, tampering, downgrades and idempotence."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("updater", Path(__file__).with_name("update-formulae.py"))
+updater = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(updater)
+
+
+class ReleaseUpdateTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        root = Path(self.temp.name)
+        (root / "Formula").mkdir()
+        self.path = root / "Formula/bsa.rb"
+        self.path.write_text((updater.ROOT / "Formula/bsa.rb").read_text())
+        self.current = self.path.read_text()
+        self.version = "99.0.0"
+        self.base = "https://github.com/tadija/boy-scout-agent/releases/download/99.0.0/"
+        self.data = {}
+        assets = []
+        manifest = []
+        for platform in updater.PLATFORMS:
+            filename = f"bsa-{self.version}-{platform}.tar.gz"
+            payload = platform.encode()
+            digest = hashlib.sha256(payload).hexdigest()
+            self.data[self.base + filename] = payload
+            assets.append({"name": filename, "browser_download_url": self.base + filename,
+                           "digest": "sha256:" + digest})
+            manifest.append(f"{digest}  {filename}")
+        self.data[self.base + "SHA256SUMS"] = "\n".join(manifest).encode()
+        assets.append({"name": "SHA256SUMS", "browser_download_url": self.base + "SHA256SUMS"})
+        self.release = {"tag_name": self.version, "draft": False, "prerelease": False, "assets": assets}
+        self.api = "https://api.github.com/repos/tadija/boy-scout-agent/releases/latest"
+        self.root_patch = patch.object(updater, "ROOT", root)
+        self.root_patch.start()
+        self.addCleanup(self.root_patch.stop)
+
+    def run_update(self):
+        self.data[self.api] = json.dumps(self.release).encode()
+        with patch.object(updater, "fetch", side_effect=lambda url, **kwargs: self.data[url]):
+            return updater.update("bsa", "boy-scout-agent")
+
+    def test_update_and_idempotence(self):
+        path, result = self.run_update()
+        self.assertNotEqual(result, self.current)
+        self.assertEqual(result.count('/download/99.0.0/'), 4)
+        path.write_text(result)
+        self.assertEqual(self.run_update()[1], result)
+
+    def test_tampered_archive(self):
+        self.data[self.base + "bsa-99.0.0-linux-arm64.tar.gz"] = b"tampered"
+        with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
+            self.run_update()
+        self.assertEqual(self.path.read_text(), self.current)
+
+    def test_missing_platform(self):
+        self.release['assets'].pop(0)
+        with self.assertRaises(KeyError):
+            self.run_update()
+        self.assertEqual(self.path.read_text(), self.current)
+
+    def test_downgrade(self):
+        self.release['tag_name'] = '0.0.1'
+        with self.assertRaisesRegex(ValueError, 'Refusing downgrade'):
+            self.run_update()
+
+    def test_no_partial_writes(self):
+        with patch.object(updater, "update", side_effect=[(self.path, "changed"), ValueError("incomplete")]):
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                updater.main()
+        self.assertEqual(self.path.read_text(), self.current)
+
+    def test_prerelease(self):
+        self.release['prerelease'] = True
+        with self.assertRaisesRegex(ValueError, 'Unsupported release'):
+            self.run_update()
+
+
+if __name__ == '__main__':
+    unittest.main()

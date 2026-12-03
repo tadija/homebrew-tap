@@ -1,8 +1,7 @@
 # tadija/tap
 
-Homebrew formulae for macOS (Ventura or later) and Linux.
-
-## Formulae
+Official precompiled binaries for macOS and Linux on ARM64 and x86-64.
+No Swift compiler is required.
 
 | Formula | Project |
 | --- | --- |
@@ -15,28 +14,30 @@ Homebrew formulae for macOS (Ventura or later) and Linux.
 brew tap tadija/tap
 ```
 
-If Homebrew requires trust, trust all current and future packages in this tap:
+If Homebrew requires trust, trust the whole tap (including future packages):
 
 ```sh
 brew trust tadija/tap
 ```
 
-Or trust only the formulae you want to install:
+Or trust only the tool you want to install:
 
 ```sh
 brew trust --formula tadija/tap/bsa
+# or
 brew trust --formula tadija/tap/swift-agent
 ```
 
-Install any of the available formulae:
+Install either or both tools:
 
 ```sh
 brew install bsa
 brew install swift-agent
 ```
 
-Homebrew installs build dependencies. SwiftAgent and BSA require a separately
-configured agent CLI or Ollama; see their project documentation.
+Both tools need an authenticated agent CLI or an Ollama server. Homebrew installs
+Git; see [supported platforms and runtime requirements](Docs/Platforms.md) for OS
+requirements and Linux libraries.
 
 ## Updates
 
@@ -45,21 +46,7 @@ brew update
 brew upgrade bsa swift-agent
 ```
 
-Self-update is disabled for Homebrew installations.
+Homebrew manages upgrades; self-update is disabled for Homebrew installations.
 
-## Maintenance
-
-Update the formula's stable source URL and SHA-256 (`shasum -a 256`). Review
-upstream requirements and preserve dependency lockfiles. Validate locally and
-require macOS/Linux CI to pass before merging:
-
-```sh
-brew style tadija/tap
-brew audit --strict tadija/tap/bsa tadija/tap/swift-agent
-brew reinstall --build-from-source tadija/tap/bsa tadija/tap/swift-agent
-brew test tadija/tap/bsa
-brew test tadija/tap/swift-agent
-brew linkage --test tadija/tap/bsa tadija/tap/swift-agent
-```
-
-Add future products as independent formulae in `Formula/`.
+For automated release PRs, repository setup, and verification, see
+[release maintenance](Docs/Release.md).

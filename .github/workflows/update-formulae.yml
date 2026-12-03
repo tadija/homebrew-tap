@@ -1,0 +1,32 @@
+name: Update release binaries
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: update-release-binaries
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify latest releases and update formulae
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Scripts/update-formulae.py
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/release-binaries
+          add-paths: Formula/*.rb
+          commit-message: Update official release binaries
+          title: Update official release binaries
+          body: |
+            Update to the latest stable upstream releases. All four platform archives
+            were downloaded and verified against the published SHA256SUMS.
+
+            Review upstream release notes and platform/runtime requirements before merging.
+            Approve the formula CI workflows if GitHub requests approval.

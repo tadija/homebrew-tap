@@ -10,25 +10,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-24.04]
+        os: [macos-26, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: Homebrew/actions/setup-homebrew@master
-      - name: Register checkout as tap
-        run: |
-          mkdir -p "$(brew --repository)/Library/Taps/tadija"
-          ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/tadija/homebrew-tap"
-      - name: Trust formulae when required by Homebrew
-        run: |
-          if brew help trust >/dev/null 2>&1; then
-            brew trust --formula tadija/tap/swift-agent tadija/tap/bsa
-          fi
+      # Sets up Homebrew and checks out, registers, and trusts the tap at GITHUB_SHA.
+      - uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
+      - run: python3 -m unittest discover -s Scripts -p 'test_*.py'
+      - run: brew ruby Scripts/check-platforms.rb
       - run: brew style tadija/tap
       - run: brew audit --strict tadija/tap/swift-agent tadija/tap/bsa
-      - name: Build and test formulae
+      - name: Install Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libcurl4t64 libstdc++6 ca-certificates
+      - name: Install and test release binaries
         run: |
-          brew install --build-from-source tadija/tap/swift-agent tadija/tap/bsa
+          brew install tadija/tap/swift-agent tadija/tap/bsa
+          dependencies="$(brew deps --include-build tadija/tap/swift-agent tadija/tap/bsa)"
+          if grep -Eq '^swift(@.*)?$' <<< "$dependencies"; then
+            echo "Unexpected Swift compiler dependency" >&2
+            exit 1
+          fi
           brew test tadija/tap/swift-agent
           brew test tadija/tap/bsa
-          brew linkage --test tadija/tap/swift-agent tadija/tap/bsa
+          brew ruby Scripts/check-linkage.rb
+          brew upgrade tadija/tap/swift-agent tadija/tap/bsa
