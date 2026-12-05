@@ -1,12 +1,15 @@
 # Release maintenance
 
-The [release updater](../.github/workflows/update-formulae.yml) runs daily and can be
+The [release updater](../.github/workflows/update-formulae.yml) runs daily at 04:00 CET
+(03:00 UTC; 05:00 CEST during summer) and can be
 started manually in Actions. It uses Python's standard library to inspect the latest
 stable releases in both upstream repositories, require all four platform archives,
 and verify their downloads against published `SHA256SUMS` and GitHub asset digests
 when present. It updates only version, URL, and checksum fields, refuses downgrades,
 and opens or refreshes one PR on `automation/release-binaries`. It does not merge
 or publish changes. A failed/incomplete release leaves the formulae unchanged.
+
+SwiftAgent archives use the `swag` prefix; BSA archives use `bsa`.
 
 ## Repository setup
 

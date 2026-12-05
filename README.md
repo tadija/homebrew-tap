@@ -35,6 +35,9 @@ brew install bsa
 brew install swift-agent
 ```
 
+The `swift-agent` formula installs the `swag` command. The `bsa` formula installs
+the `bsa` command.
+
 Both tools need an authenticated agent CLI or an Ollama server. Homebrew installs
 Git; see [supported platforms and runtime requirements](Docs/Platforms.md) for OS
 requirements and Linux libraries.

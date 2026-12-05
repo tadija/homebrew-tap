@@ -1,7 +1,7 @@
 name: Update release binaries
 on:
   schedule:
-    - cron: '23 7 * * *'
+    - cron: '0 3 * * *' # 04:00 CET (UTC+1)
   workflow_dispatch:
 permissions:
   contents: write

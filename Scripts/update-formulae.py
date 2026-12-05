@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import urllib.request
 
-PROJECTS = {"bsa": "boy-scout-agent", "swift-agent": "swift-agent"}
+PROJECTS = {"bsa": ("boy-scout-agent", "bsa"), "swift-agent": ("swift-agent", "swag")}
 PLATFORMS = ("macos-arm64", "macos-x86_64", "linux-arm64", "linux-x86_64")
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,7 +20,7 @@ def fetch(url, api=False):
         return response.read()
 
 
-def update(name, repository):
+def update(name, repository, archive_name):
     release = json.loads(fetch(f"https://api.github.com/repos/tadija/{repository}/releases/latest", api=True))
     version = release["tag_name"]
     if release["draft"] or release["prerelease"] or not re.fullmatch(r"\d+\.\d+\.\d+", version):
@@ -46,14 +46,14 @@ def update(name, repository):
         manifest[filename] = digest
     updated = original
     for platform in PLATFORMS:
-        filename = f"{name}-{version}-{platform}.tar.gz"
+        filename = f"{archive_name}-{version}-{platform}.tar.gz"
         url = asset_url(filename)  # Missing platforms/checksums fail closed.
         digest = manifest[filename]
         actual = hashlib.sha256(fetch(url)).hexdigest()
         if actual != digest or assets[filename].get("digest") not in (None, "sha256:" + digest):
             raise ValueError(f"Checksum mismatch: {filename}")
         pattern = (r'url "https://github.com/tadija/' + re.escape(repository)
-                   + r'/releases/download/[^/]+/' + re.escape(name)
+                   + r'/releases/download/[^/]+/' + r"[^/]+"
                    + r'-[^/]+-' + re.escape(platform) + r'\.tar\.gz"\n      sha256 "[0-9a-f]{64}"')
         updated, count = re.subn(pattern, f'url "{url}"\n      sha256 "{digest}"', updated)
         if count != 1:
@@ -63,7 +63,7 @@ def update(name, repository):
 
 def main():
     # Validate both releases before writing either formula.
-    updates = [update(name, repository) for name, repository in PROJECTS.items()]
+    updates = [update(name, repository, archive_name) for name, (repository, archive_name) in PROJECTS.items()]
     for path, content in updates:
         if path.read_text() != content:
             path.write_text(content)

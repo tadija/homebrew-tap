@@ -11,15 +11,15 @@ class Bsa < Formula
     on_arm do
       depends_on arch: :arm64
 
-      url "https://github.com/tadija/boy-scout-agent/releases/download/0.3.5/bsa-0.3.5-macos-arm64.tar.gz"
-      sha256 "74d4de98284030a8a730857a3f4bc269c2d2cad5c2199aa13e3b6c499cd3f021"
+      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.0/bsa-0.4.0-macos-arm64.tar.gz"
+      sha256 "24051e6ce76a019e53a61fa07b90ca697d4fdfa9b2dde9f763d37e6c51ae2c55"
     end
 
     on_intel do
       depends_on arch: :x86_64
 
-      url "https://github.com/tadija/boy-scout-agent/releases/download/0.3.5/bsa-0.3.5-macos-x86_64.tar.gz"
-      sha256 "cb903f531505e908959ca5e1dc5cbfade2abbb29d471d9c781cdcbc4d82c37b2"
+      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.0/bsa-0.4.0-macos-x86_64.tar.gz"
+      sha256 "41e609136210e60cfeb97010c778c22180a6fd3f58dd54ec8c49bd3fb2b256aa"
     end
   end
 
@@ -27,15 +27,15 @@ class Bsa < Formula
     on_arm do
       depends_on arch: :arm64
 
-      url "https://github.com/tadija/boy-scout-agent/releases/download/0.3.5/bsa-0.3.5-linux-arm64.tar.gz"
-      sha256 "fc262b7771306c6ab66742cc2518b017ffb3923593d544d4c708f814c8cf9593"
+      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.0/bsa-0.4.0-linux-arm64.tar.gz"
+      sha256 "df3fa8572d0dbcd72770626bce18e5c06ee6779c45310dfcb9cc49e7eab4d679"
     end
 
     on_intel do
       depends_on arch: :x86_64
 
-      url "https://github.com/tadija/boy-scout-agent/releases/download/0.3.5/bsa-0.3.5-linux-x86_64.tar.gz"
-      sha256 "2b9167254ddbd100822f57514a8c294e813962fa555540dd3906369cc83324cb"
+      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.0/bsa-0.4.0-linux-x86_64.tar.gz"
+      sha256 "14ba744d7d50c7af5e586f5dfbb7f66a3c106f76a275e1c4c28d179728298b51"
     end
   end
 
@@ -60,7 +60,7 @@ class Bsa < Formula
     assert_match "Usage:", shell_output("#{bin}/bsa --help")
     system bin/"bsa", "init"
     assert_path_exists testpath/"bsa.json"
-    assert_match "documentation", shell_output("#{bin}/bsa missions documentation").downcase
+    assert_match "documentation", shell_output("#{bin}/bsa mission documentation").downcase
     before = Digest::SHA256.file(bin/"bsa").hexdigest
     assert_match "package manager", shell_output("#{bin}/bsa update 2>&1", 1)
     assert_equal before, Digest::SHA256.file(bin/"bsa").hexdigest

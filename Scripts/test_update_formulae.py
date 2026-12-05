@@ -45,7 +45,7 @@ class ReleaseUpdateTests(unittest.TestCase):
     def run_update(self):
         self.data[self.api] = json.dumps(self.release).encode()
         with patch.object(updater, "fetch", side_effect=lambda url, **kwargs: self.data[url]):
-            return updater.update("bsa", "boy-scout-agent")
+            return updater.update("bsa", "boy-scout-agent", "bsa")
 
     def test_update_and_idempotence(self):
         path, result = self.run_update()
@@ -53,6 +53,31 @@ class ReleaseUpdateTests(unittest.TestCase):
         self.assertEqual(result.count('/download/99.0.0/'), 4)
         path.write_text(result)
         self.assertEqual(self.run_update()[1], result)
+
+    def test_swift_agent_archive_rename_and_idempotence(self):
+        path = self.path.with_name("swift-agent.rb")
+        path.write_text(self.current.replace("boy-scout-agent", "swift-agent")
+                        .replace("bsa-", "swift-agent-"))
+        base = self.base.replace("boy-scout-agent", "swift-agent")
+        assets = []
+        data = {}
+        manifest = []
+        for platform in updater.PLATFORMS:
+            filename = f"swag-{self.version}-{platform}.tar.gz"
+            payload = platform.encode()
+            digest = hashlib.sha256(payload).hexdigest()
+            data[base + filename] = payload
+            assets.append({"name": filename, "browser_download_url": base + filename})
+            manifest.append(f"{digest}  {filename}")
+        data[base + "SHA256SUMS"] = "\n".join(manifest).encode()
+        assets.append({"name": "SHA256SUMS", "browser_download_url": base + "SHA256SUMS"})
+        release = dict(self.release, assets=assets)
+        data["https://api.github.com/repos/tadija/swift-agent/releases/latest"] = json.dumps(release).encode()
+        with patch.object(updater, "fetch", side_effect=lambda url, **kwargs: data[url]):
+            _, result = updater.update("swift-agent", "swift-agent", "swag")
+            self.assertEqual(result.count("/swag-99.0.0-"), 4)
+            path.write_text(result)
+            self.assertEqual(updater.update("swift-agent", "swift-agent", "swag")[1], result)
 
     def test_tampered_archive(self):
         self.data[self.base + "bsa-99.0.0-linux-arm64.tar.gz"] = b"tampered"
