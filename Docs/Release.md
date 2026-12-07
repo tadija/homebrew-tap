@@ -5,7 +5,8 @@ The [release updater](../.github/workflows/update-formulae.yml) runs daily at 04
 started manually in Actions. It uses Python's standard library to inspect the latest
 stable releases in both upstream repositories, require all four platform archives,
 and verify their downloads against published `SHA256SUMS` and GitHub asset digests
-when present. It updates only version, URL, and checksum fields, refuses downgrades,
+when present. It updates formula version, URL, and checksum fields, and the README's
+latest release numbers and links in the same PR. It refuses downgrades
 and opens or refreshes one PR on `automation/release-binaries`. It does not merge
 or publish changes. A failed/incomplete release leaves the formulae unchanged.
 

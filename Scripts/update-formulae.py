@@ -61,9 +61,25 @@ def update(name, repository, archive_name):
     return path, updated
 
 
+def update_readme(updates):
+    path = ROOT / "README.md"
+    updated = path.read_text()
+    for formula_path, content in updates:
+        name = formula_path.stem
+        repository, _ = PROJECTS[name]
+        version = re.search(r'/releases/download/(\d+\.\d+\.\d+)/', content).group(1)
+        link = f"[{version}](https://github.com/tadija/{repository}/releases/tag/{version})"
+        pattern = r'^(\| `' + re.escape(name) + r'` \| [^\n|]+ \| )[^\n|]* \|$'
+        updated, count = re.subn(pattern, lambda match: match[1] + link + " |", updated, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError(f"Expected one README release entry for {name}")
+    return path, updated
+
+
 def main():
-    # Validate both releases before writing either formula.
+    # Validate both releases and README entries before writing any files.
     updates = [update(name, repository, archive_name) for name, (repository, archive_name) in PROJECTS.items()]
+    updates.append(update_readme(updates))
     for path, content in updates:
         if path.read_text() != content:
             path.write_text(content)

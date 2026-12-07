@@ -21,6 +21,8 @@ class ReleaseUpdateTests(unittest.TestCase):
         self.path = root / "Formula/bsa.rb"
         self.path.write_text((updater.ROOT / "Formula/bsa.rb").read_text())
         self.current = self.path.read_text()
+        self.readme = root / "README.md"
+        self.readme.write_text((updater.ROOT / "README.md").read_text())
         self.version = "99.0.0"
         self.base = "https://github.com/tadija/boy-scout-agent/releases/download/99.0.0/"
         self.data = {}
@@ -85,6 +87,25 @@ class ReleaseUpdateTests(unittest.TestCase):
             self.run_update()
         self.assertEqual(self.path.read_text(), self.current)
 
+    def test_readme_release_and_idempotence(self):
+        self.data[self.api] = json.dumps(self.release).encode()
+        with patch.object(updater, "PROJECTS", {"bsa": ("boy-scout-agent", "bsa")}), \
+             patch.object(updater, "fetch", side_effect=lambda url, **kwargs: self.data[url]):
+            updater.main()
+            result = self.readme.read_text()
+            self.assertIn("[99.0.0](https://github.com/tadija/boy-scout-agent/releases/tag/99.0.0)", result)
+            self.assertIn("| `swift-agent` |", result)
+            updater.main()
+            self.assertEqual(self.readme.read_text(), result)
+
+    def test_invalid_readme_prevents_formula_writes(self):
+        self.readme.write_text("Missing release table\n")
+        with patch.object(updater, "update", return_value=(self.path, self.current.replace("0.4.0", "99.0.0"))):
+            with self.assertRaisesRegex(ValueError, "Expected one README release entry"):
+                updater.main()
+        self.assertEqual(self.path.read_text(), self.current)
+        self.assertEqual(self.readme.read_text(), "Missing release table\n")
+
     def test_missing_platform(self):
         self.release['assets'].pop(0)
         with self.assertRaises(KeyError):
@@ -97,10 +118,12 @@ class ReleaseUpdateTests(unittest.TestCase):
             self.run_update()
 
     def test_no_partial_writes(self):
+        readme_before = self.readme.read_text()
         with patch.object(updater, "update", side_effect=[(self.path, "changed"), ValueError("incomplete")]):
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 updater.main()
         self.assertEqual(self.path.read_text(), self.current)
+        self.assertEqual(self.readme.read_text(), readme_before)
 
     def test_prerelease(self):
         self.release['prerelease'] = True

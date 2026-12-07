@@ -21,12 +21,15 @@ jobs:
       - uses: peter-evans/create-pull-request@v7
         with:
           branch: automation/release-binaries
-          add-paths: Formula/*.rb
+          add-paths: |
+            Formula/*.rb
+            README.md
           commit-message: Update official release binaries
           title: Update official release binaries
           body: |
             Update to the latest stable upstream releases. All four platform archives
             were downloaded and verified against the published SHA256SUMS.
+            Keep the README release versions and links in sync with the formulae.
 
             Review upstream release notes and platform/runtime requirements before merging.
             Approve the formula CI workflows if GitHub requests approval.
