@@ -36,8 +36,8 @@ python3 -m unittest discover -s Scripts -p 'test_*.py'
 
 Review release notes, platform support, minimum OS versions, and runtime dependency
 reports before merging update PRs; these requirements are deliberately not changed
-automatically. Formula CI installs and tests both products on macOS and Linux,
-on ARM64 and x86-64, and checks that no Swift compiler dependency is declared.
+automatically. Formula CI installs and tests both products on macOS ARM64 and
+Linux ARM64 and x86-64, and checks that no Swift compiler dependency is declared.
 
 ```sh
 brew ruby Scripts/check-platforms.rb
