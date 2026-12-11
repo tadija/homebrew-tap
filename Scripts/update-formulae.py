@@ -79,6 +79,11 @@ def update_readme(updates):
 def main():
     # Validate both releases and README entries before writing any files.
     updates = [update(name, repository, archive_name) for name, (repository, archive_name) in PROJECTS.items()]
+    releases = []
+    for path, content in updates:
+        if path.read_text() != content:
+            version = re.search(r'/releases/download/(\d+\.\d+\.\d+)/', content).group(1)
+            releases.append(f"- {path.stem} | {version}")
     updates.append(update_readme(updates))
     for path, content in updates:
         if path.read_text() != content:
@@ -86,6 +91,9 @@ def main():
             print(f"Updated {path.name}")
         else:
             print(f"Verified {path.name}: already current")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            output.write("releases<<RELEASES\n" + "\n".join(releases) + "\nRELEASES\n")
 
 
 if __name__ == "__main__":

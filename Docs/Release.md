@@ -1,8 +1,8 @@
 # Release maintenance
 
-The [release updater](../.github/workflows/update-formulae.yml) runs daily at 04:00 CET
-(03:00 UTC; 05:00 CEST during summer) and can be
-started manually in Actions. It uses Python's standard library to inspect the latest
+The [release updater](../.github/workflows/update-formulae.yml) is scheduled daily at
+20:21 UTC (21:21 CET; 22:21 CEST) and can be started manually in Actions.
+It uses Python's standard library to inspect the latest
 stable releases in both upstream repositories, require all four platform archives,
 and verify their downloads against published `SHA256SUMS` and GitHub asset digests
 when present. It updates formula version, URL, and checksum fields, and the README's

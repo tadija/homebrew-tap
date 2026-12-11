@@ -1,7 +1,7 @@
 name: Update release binaries
 on:
   schedule:
-    - cron: '0 3 * * *' # 04:00 CET (UTC+1)
+    - cron: '21 20 * * *' # 21:21 CET / 22:21 CEST
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify latest releases and update formulae
+        id: update
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 Scripts/update-formulae.py
@@ -24,7 +25,10 @@ jobs:
           add-paths: |
             Formula/*.rb
             README.md
-          commit-message: Update official release binaries
+          commit-message: |
+            Update official release binaries
+
+            ${{ steps.update.outputs.releases }}
           title: Update official release binaries
           body: |
             Update to the latest stable upstream releases. All four platform archives

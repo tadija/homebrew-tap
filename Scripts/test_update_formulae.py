@@ -89,14 +89,19 @@ class ReleaseUpdateTests(unittest.TestCase):
 
     def test_readme_release_and_idempotence(self):
         self.data[self.api] = json.dumps(self.release).encode()
+        output = self.path.parent.parent / "github-output"
         with patch.object(updater, "PROJECTS", {"bsa": ("boy-scout-agent", "bsa")}), \
+             patch.dict(updater.os.environ, {"GITHUB_OUTPUT": str(output)}), \
              patch.object(updater, "fetch", side_effect=lambda url, **kwargs: self.data[url]):
             updater.main()
+            self.assertEqual(output.read_text(), "releases<<RELEASES\n- bsa | 99.0.0\nRELEASES\n")
+            output.write_text("")
             result = self.readme.read_text()
             self.assertIn("[99.0.0](https://github.com/tadija/boy-scout-agent/releases/tag/99.0.0)", result)
             self.assertIn("| `swift-agent` |", result)
             updater.main()
             self.assertEqual(self.readme.read_text(), result)
+            self.assertEqual(output.read_text(), "releases<<RELEASES\n\nRELEASES\n")
 
     def test_invalid_readme_prevents_formula_writes(self):
         self.readme.write_text("Missing release table\n")
