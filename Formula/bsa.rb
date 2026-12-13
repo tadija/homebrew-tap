@@ -11,15 +11,15 @@ class Bsa < Formula
     on_arm do
       depends_on arch: :arm64
 
-      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.2/bsa-0.4.2-macos-arm64.tar.gz"
-      sha256 "b4167764f373aa3af3d2cf3c83c816333c50b3280e87b93691b93a56ac1ec404"
+      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.3/bsa-0.4.3-macos-arm64.tar.gz"
+      sha256 "be0238baf68f533c1fe9ade69fe1852e71a9a458ad26cb2649ad223df36d9c8b"
     end
 
     on_intel do
       depends_on arch: :x86_64
 
-      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.2/bsa-0.4.2-macos-x86_64.tar.gz"
-      sha256 "328b43adc5188eddbec6c885c0f93003504121b4b909ae2e5a735c8b7b0fdc69"
+      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.3/bsa-0.4.3-macos-x86_64.tar.gz"
+      sha256 "f2cc03c6d9378fb63c65214cab85dd3d00e4a5bf018045970dcfa0a83447e67e"
     end
   end
 
@@ -27,15 +27,15 @@ class Bsa < Formula
     on_arm do
       depends_on arch: :arm64
 
-      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.2/bsa-0.4.2-linux-arm64.tar.gz"
-      sha256 "57795c804db77ed770058638a0d3046c458d854968481a97aa7164b2a3f3e864"
+      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.3/bsa-0.4.3-linux-arm64.tar.gz"
+      sha256 "ad540909c69c102b5d3e9b5bd54790eea3e3a0af153e84e1ec1ed90b576d054f"
     end
 
     on_intel do
       depends_on arch: :x86_64
 
-      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.2/bsa-0.4.2-linux-x86_64.tar.gz"
-      sha256 "f73d453c8e27f69144c57c960d472818a1b1dd149c56201bc1a572db712bda20"
+      url "https://github.com/tadija/boy-scout-agent/releases/download/0.4.3/bsa-0.4.3-linux-x86_64.tar.gz"
+      sha256 "6aa10c77e63d6ad27be313e72024cb8a7a79be4397599de824f02eb07b74ca67"
     end
   end
 
