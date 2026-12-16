@@ -5,8 +5,8 @@ No Swift compiler is required.
 
 | Formula | Project | Latest release |
 | --- | --- | --- |
-| `bsa` | [Boy Scout Agent](https://github.com/tadija/boy-scout-agent) — autonomous codebase improvement agent | [0.4.3](https://github.com/tadija/boy-scout-agent/releases/tag/0.4.3) |
-| `swift-agent` | [SwiftAgent](https://github.com/tadija/swift-agent) — framework and CLI for autonomous workspace agents | [0.3.3](https://github.com/tadija/swift-agent/releases/tag/0.3.3) |
+| `bsa` | [Boy Scout Agent](https://github.com/tadija/boy-scout-agent) — autonomous codebase improvement agent | [0.4.4](https://github.com/tadija/boy-scout-agent/releases/tag/0.4.4) |
+| `swift-agent` | [SwiftAgent](https://github.com/tadija/swift-agent) — framework and CLI for autonomous workspace agents | [0.4.0](https://github.com/tadija/swift-agent/releases/tag/0.4.0) |
 
 ## Installation
 
