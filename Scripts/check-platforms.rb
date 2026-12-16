@@ -3,9 +3,9 @@
 require "formulary"
 require "simulate_system"
 
-platforms = { linux: "linux", ventura: "macos" }
+platforms = { linux: "linux", sequoia: "macos" }
 cpus = { arm: :arm64, intel: :x86_64 }
-formulae = %w[bsa swift-agent]
+formulae = %w[aelab bsa swift-agent]
 
 platforms.each do |os, platform|
   cpus.each do |arch, cpu|
@@ -22,8 +22,8 @@ platforms.each do |os, platform|
         macos = requirements.grep(MacOSRequirement)
         if os == :linux
           raise "#{name}: macOS requirement on Linux" unless macos.empty?
-        elsif macos.length != 1
-          raise "#{name}: missing macOS requirement"
+        elsif macos.length != 1 || macos.first.version != MacOSVersion.new("15")
+          raise "#{name}: incorrect macOS requirement"
         end
         puts "#{name}: #{platform}/#{cpu} URL and requirements verified"
       end

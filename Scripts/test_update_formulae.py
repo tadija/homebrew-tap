@@ -81,6 +81,35 @@ class ReleaseUpdateTests(unittest.TestCase):
             path.write_text(result)
             self.assertEqual(updater.update("swift-agent", "swift-agent", "swag")[1], result)
 
+    def test_aelab_release_readme_and_idempotence(self):
+        self.assertEqual(updater.PROJECTS["aelab"], ("aelab", "aelab"))
+        path = self.path.with_name("aelab.rb")
+        path.write_text((Path(__file__).resolve().parents[1] / "Formula/aelab.rb").read_text())
+        before = path.read_text()
+
+        def convert(value):
+            return value.replace("boy-scout-agent", "aelab").replace("bsa-", "aelab-")
+
+        data = {convert(url): convert(payload.decode()).encode() for url, payload in self.data.items()}
+        release = json.loads(convert(json.dumps(self.release)))
+        data["https://api.github.com/repos/tadija/aelab/releases/latest"] = json.dumps(release).encode()
+        with patch.object(updater, "PROJECTS", {"aelab": updater.PROJECTS["aelab"]}), \
+             patch.object(updater, "fetch", side_effect=lambda url, **kwargs: data[url]):
+            updater.main()
+            updated = path.read_text()
+            self.assertNotEqual(updated, before)
+            self.assertEqual(updated.count("/aelab-99.0.0-"), 4)
+            readme = self.readme.read_text()
+            self.assertIn("[99.0.0](https://github.com/tadija/aelab/releases/tag/99.0.0)", readme)
+            updater.main()
+            self.assertEqual(path.read_text(), updated)
+            self.assertEqual(self.readme.read_text(), readme)
+            data[convert(self.base) + "aelab-99.0.0-linux-arm64.tar.gz"] = b"tampered"
+            with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
+                updater.main()
+            self.assertEqual(path.read_text(), updated)
+            self.assertEqual(self.readme.read_text(), readme)
+
     def test_tampered_archive(self):
         self.data[self.base + "bsa-99.0.0-linux-arm64.tar.gz"] = b"tampered"
         with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
@@ -105,7 +134,9 @@ class ReleaseUpdateTests(unittest.TestCase):
 
     def test_invalid_readme_prevents_formula_writes(self):
         self.readme.write_text("Missing release table\n")
-        with patch.object(updater, "update", return_value=(self.path, self.current.replace("0.4.0", "99.0.0"))):
+        version = self.current.split("/download/")[1].split("/")[0]
+        changed = self.current.replace(version, self.version)
+        with patch.object(updater, "update", return_value=(self.path, changed)):
             with self.assertRaisesRegex(ValueError, "Expected one README release entry"):
                 updater.main()
         self.assertEqual(self.path.read_text(), self.current)

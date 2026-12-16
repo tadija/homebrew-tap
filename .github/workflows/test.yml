@@ -18,19 +18,21 @@ jobs:
       - run: python3 -m unittest discover -s Scripts -p 'test_*.py'
       - run: brew ruby Scripts/check-platforms.rb
       - run: brew style tadija/tap
-      - run: brew audit --strict tadija/tap/swift-agent tadija/tap/bsa
+      - run: brew audit --strict tadija/tap/aelab tadija/tap/bsa tadija/tap/swift-agent
       - name: Install Linux runtime libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libcurl4t64 libstdc++6 ca-certificates
       - name: Install and test release binaries
         run: |
-          brew install tadija/tap/swift-agent tadija/tap/bsa
-          dependencies="$(brew deps --include-build tadija/tap/swift-agent tadija/tap/bsa)"
+          brew install tadija/tap/aelab tadija/tap/bsa tadija/tap/swift-agent
+          dependencies="$(brew deps --include-build tadija/tap/aelab tadija/tap/bsa tadija/tap/swift-agent)"
           if grep -Eq '^swift(@.*)?$' <<< "$dependencies"; then
             echo "Unexpected Swift compiler dependency" >&2
             exit 1
           fi
-          brew test tadija/tap/swift-agent
+          brew test tadija/tap/aelab
+          python3 Scripts/test-aelab.py "$(brew --prefix tadija/tap/aelab)/libexec"
           brew test tadija/tap/bsa
+          brew test tadija/tap/swift-agent
           brew ruby Scripts/check-linkage.rb
-          brew upgrade tadija/tap/swift-agent tadija/tap/bsa
+          brew upgrade tadija/tap/aelab tadija/tap/bsa tadija/tap/swift-agent

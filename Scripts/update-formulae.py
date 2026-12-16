@@ -7,7 +7,11 @@ from pathlib import Path
 import re
 import urllib.request
 
-PROJECTS = {"bsa": ("boy-scout-agent", "bsa"), "swift-agent": ("swift-agent", "swag")}
+PROJECTS = {
+    "aelab": ("aelab", "aelab"),
+    "bsa": ("boy-scout-agent", "bsa"),
+    "swift-agent": ("swift-agent", "swag"),
+}
 PLATFORMS = ("macos-arm64", "macos-x86_64", "linux-arm64", "linux-x86_64")
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,7 +81,7 @@ def update_readme(updates):
 
 
 def main():
-    # Validate both releases and README entries before writing any files.
+    # Validate all releases and README entries before writing any files.
     updates = [update(name, repository, archive_name) for name, (repository, archive_name) in PROJECTS.items()]
     releases = []
     for path, content in updates:

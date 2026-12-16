@@ -6,7 +6,7 @@ class SwiftAgent < Formula
   depends_on "git"
 
   on_macos do
-    depends_on macos: :ventura
+    depends_on macos: :sequoia
 
     on_arm do
       depends_on arch: :arm64

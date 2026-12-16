@@ -2,15 +2,16 @@
 
 The [release updater](../.github/workflows/update-formulae.yml) is scheduled daily at
 20:21 UTC (21:21 CET; 22:21 CEST) and can be started manually in Actions.
-It uses Python's standard library to inspect the latest
-stable releases in both upstream repositories, require all four platform archives,
-and verify their downloads against published `SHA256SUMS` and GitHub asset digests
-when present. It updates formula version, URL, and checksum fields, and the README's
-latest release numbers and links in the same PR. It refuses downgrades
+It uses Python's standard library to inspect the latest stable upstream releases,
+require all four platform archives, and verify their downloads against published
+`SHA256SUMS` and GitHub asset digests when present. It updates formula versions,
+URLs, checksums, and the README's release numbers and links in the same PR. It refuses downgrades
 and opens or refreshes one PR on `automation/release-binaries`. It does not merge
 or publish changes. A failed/incomplete release leaves the formulae unchanged.
 
-SwiftAgent archives use the `swag` prefix; BSA archives use `bsa`.
+Projects and archive prefixes are registered in `Scripts/update-formulae.py`.
+All products receive version, checksum and README updates through the same
+automated PR.
 
 ## Repository setup
 
@@ -36,32 +37,43 @@ python3 -m unittest discover -s Scripts -p 'test_*.py'
 
 Review release notes, platform support, minimum OS versions, and runtime dependency
 reports before merging update PRs; these requirements are deliberately not changed
-automatically. Formula CI installs and tests both products on macOS ARM64 and
+automatically. Formula CI installs and tests all products on macOS ARM64 and
 Linux ARM64 and x86-64, and checks that no Swift compiler dependency is declared.
 
 ```sh
 brew ruby Scripts/check-platforms.rb
 brew style tadija/tap
-brew audit --strict tadija/tap/bsa tadija/tap/swift-agent
-brew install tadija/tap/bsa tadija/tap/swift-agent
+brew audit --strict tadija/tap/aelab tadija/tap/bsa tadija/tap/swift-agent
+brew install tadija/tap/aelab tadija/tap/bsa tadija/tap/swift-agent
+brew test tadija/tap/aelab
+python3 Scripts/test-aelab.py "$(brew --prefix aelab)/libexec"
 brew test tadija/tap/bsa
 brew test tadija/tap/swift-agent
 brew ruby Scripts/check-linkage.rb
-brew upgrade tadija/tap/bsa tadija/tap/swift-agent
+brew upgrade tadija/tap/aelab tadija/tap/bsa tadija/tap/swift-agent
 ```
 
 The linkage check uses Homebrew's checker with the same checks as
-`brew linkage --test`. On Linux, it permits only the upstream binaries' documented
+`brew linkage --test`. On Linux, it permits only the agents' documented
 system `libcurl.so.4` dependency, which Homebrew normally flags as unwanted.
 Missing libraries (including libcurl), other unwanted system libraries, undeclared
 dependencies, and version conflicts still fail. macOS has no exceptions.
 
-Formula tests check version/help, configuration initialization, bundled missions,
-and refusal to self-update without changing the executable. An already-current
-`brew upgrade` should leave the selected versions unchanged. When testing a real
-version transition, start from the previous installed release and check the new
-version and `brew --prefix` symlinks after upgrading.
+Formula tests check version/help and configuration initialization. AELab also
+checks its installed template. CI runs `Scripts/test-aelab.py` against the installed
+`libexec` to check dashboard startup, assets, login and restart preservation with
+isolated credentials and a temporary runtime home. Agent tests check bundled
+missions and refusal to self-update without changing the executable. An
+already-current `brew upgrade` should leave the selected versions unchanged. When
+testing a real version transition, start from the previous installed release and
+check the new version and `brew --prefix` symlinks after upgrading.
 
-Add future products as independent formulae in `Formula/`.
+AELab keeps its executable, compatibility libraries, dashboard and template under
+`libexec`. Its command symlink preserves resource discovery; user services follow
+Homebrew's stable `opt` path. Restart AELab-managed services after upgrading with
+`aelab server --service` or `aelab daemon --service`, retaining your custom settings.
+
+Add future products as independent formulae in `Formula/`, then register them in
+the updater, platform/linkage checks and formula CI.
 
 See [supported platforms and runtime requirements](Platforms.md).
