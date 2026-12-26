@@ -11,15 +11,15 @@ class Aelab < Formula
     on_arm do
       depends_on arch: :arm64
 
-      url "https://github.com/tadija/aelab/releases/download/0.2.1/aelab-0.2.1-macos-arm64.tar.gz"
-      sha256 "cbc61349c173954f0809d1d4ae5edb305580566ac99183ef1a102492f741a274"
+      url "https://github.com/tadija/aelab/releases/download/0.2.2/aelab-0.2.2-macos-arm64.tar.gz"
+      sha256 "070ecd671aacd73a1faa78b3efa4ab0f6abd636d60cd2e92edff604a8cd7104e"
     end
 
     on_intel do
       depends_on arch: :x86_64
 
-      url "https://github.com/tadija/aelab/releases/download/0.2.1/aelab-0.2.1-macos-x86_64.tar.gz"
-      sha256 "56b65de0b5f85d3b598714d4358774097649bff4a81658fa720c4d9ef2b2b556"
+      url "https://github.com/tadija/aelab/releases/download/0.2.2/aelab-0.2.2-macos-x86_64.tar.gz"
+      sha256 "fd8e8f66140f9cf65da8c2cb9a8bf803e0f7c005bec4d9942a75c78aa87f8f3f"
     end
   end
 
@@ -27,15 +27,15 @@ class Aelab < Formula
     on_arm do
       depends_on arch: :arm64
 
-      url "https://github.com/tadija/aelab/releases/download/0.2.1/aelab-0.2.1-linux-arm64.tar.gz"
-      sha256 "4a05c35fdf788b994d1c88ce977c3d40a8888bae5b96908149bf3789744bec6e"
+      url "https://github.com/tadija/aelab/releases/download/0.2.2/aelab-0.2.2-linux-arm64.tar.gz"
+      sha256 "560f4e293f767fbd9600ae43970e32d6791dcee52728f889ae521e84289d7a77"
     end
 
     on_intel do
       depends_on arch: :x86_64
 
-      url "https://github.com/tadija/aelab/releases/download/0.2.1/aelab-0.2.1-linux-x86_64.tar.gz"
-      sha256 "daa7987c51ccc56c1c1d6673eeda21a30142477afaab9ece1cfed8739929e726"
+      url "https://github.com/tadija/aelab/releases/download/0.2.2/aelab-0.2.2-linux-x86_64.tar.gz"
+      sha256 "c1559917e387c5c8ea026ea7ed6d63a9c4f75f41d01d1e5310fd601746112ef0"
     end
   end
 
