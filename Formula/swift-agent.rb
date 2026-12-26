@@ -11,15 +11,15 @@ class SwiftAgent < Formula
     on_arm do
       depends_on arch: :arm64
 
-      url "https://github.com/tadija/swift-agent/releases/download/0.4.2/swag-0.4.2-macos-arm64.tar.gz"
-      sha256 "157e8fa137a4fd8c5e81f1827699bb070415048cec8e87342ea2476280196c7d"
+      url "https://github.com/tadija/swift-agent/releases/download/0.5.0/swag-0.5.0-macos-arm64.tar.gz"
+      sha256 "852523cff24356f5c29ac864511af9a88232a52c2f8339571c338159018f80c4"
     end
 
     on_intel do
       depends_on arch: :x86_64
 
-      url "https://github.com/tadija/swift-agent/releases/download/0.4.2/swag-0.4.2-macos-x86_64.tar.gz"
-      sha256 "285f347dcedbfaec07e9f79c6ae7023e157c3a970e362ddfb9b4782620b48bb4"
+      url "https://github.com/tadija/swift-agent/releases/download/0.5.0/swag-0.5.0-macos-x86_64.tar.gz"
+      sha256 "0b5fb30045d5781e596361946a8c21d8cd393f92df118c91e2ab8eae294c129a"
     end
   end
 
@@ -27,15 +27,15 @@ class SwiftAgent < Formula
     on_arm do
       depends_on arch: :arm64
 
-      url "https://github.com/tadija/swift-agent/releases/download/0.4.2/swag-0.4.2-linux-arm64.tar.gz"
-      sha256 "5102a74fcca681d90de49865225941c7c90f2f26a1319215d3d39994b5b2be31"
+      url "https://github.com/tadija/swift-agent/releases/download/0.5.0/swag-0.5.0-linux-arm64.tar.gz"
+      sha256 "9895b048a4af6ad8a74bb6fd9cc575b4ea548ff2193bf73198d77444b4af7779"
     end
 
     on_intel do
       depends_on arch: :x86_64
 
-      url "https://github.com/tadija/swift-agent/releases/download/0.4.2/swag-0.4.2-linux-x86_64.tar.gz"
-      sha256 "1ab95cd3c54e46a206f2ab5b8451b396b1183bacda20dab69646865eff0305d2"
+      url "https://github.com/tadija/swift-agent/releases/download/0.5.0/swag-0.5.0-linux-x86_64.tar.gz"
+      sha256 "77c923f99a2ee3beb5a7247cbdd82128536906588fc1f1dd8db2aa545700259e"
     end
   end
 
