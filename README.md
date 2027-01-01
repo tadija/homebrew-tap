@@ -5,7 +5,7 @@ No Swift compiler is required.
 
 | Formula | Project | Latest release |
 | --- | --- | --- |
-| `aelab` | [aelab](https://github.com/tadija/aelab) — self-hosted lab playground | [0.2.2](https://github.com/tadija/aelab/releases/tag/0.2.2) |
+| `aelab` | [aelab](https://github.com/tadija/aelab) — self-hosted lab playground | [0.2.3](https://github.com/tadija/aelab/releases/tag/0.2.3) |
 | `bsa` | [Boy Scout Agent](https://github.com/tadija/boy-scout-agent) — autonomous codebase improvement agent | [0.5.0](https://github.com/tadija/boy-scout-agent/releases/tag/0.5.0) |
 | `swift-agent` | [SwiftAgent](https://github.com/tadija/swift-agent) — framework and CLI for autonomous workspace agents | [0.5.0](https://github.com/tadija/swift-agent/releases/tag/0.5.0) |
 
